@@ -56,3 +56,5 @@ Capabilities de los dos targets (app y widget) y ejecuta en tu iPhone.
   un repo público.
 
 Requiere iOS 26 o superior.
+
+<!-- relanzar compilación 2026-12-14 -->
