@@ -14,7 +14,22 @@ struct AlarmItem: Identifiable, Equatable {
     var songFile: String
     var startOffset: Double
 
-    var uuid: UUID { UUID(uuidString: id) ?? UUID() }
+    /// UUID estable para AlarmKit. Si el id guardado por la app anterior no
+    /// tuviera formato UUID, se deriva uno determinista del propio id: con
+    /// `UUID()` a secas cada acceso daría un valor distinto y programar /
+    /// cancelar / apagar no encontrarían la misma alarma.
+    var uuid: UUID {
+        if let parsed = UUID(uuidString: id) { return parsed }
+        var hash1: UInt64 = 1469598103934665603
+        for byte in id.utf8 { hash1 = (hash1 ^ UInt64(byte)) &* 1099511628211 }
+        var hash2: UInt64 = hash1 ^ 0x9e3779b97f4a7c15
+        for byte in id.utf8.reversed() { hash2 = (hash2 ^ UInt64(byte)) &* 1099511628211 }
+        let bytes = withUnsafeBytes(of: (hash1, hash2)) { Array($0) }
+        return UUID(uuid: (bytes[0], bytes[1], bytes[2], bytes[3],
+                           bytes[4], bytes[5], bytes[6], bytes[7],
+                           bytes[8], bytes[9], bytes[10], bytes[11],
+                           bytes[12], bytes[13], bytes[14], bytes[15]))
+    }
     var timeText: String { String(format: "%02d:%02d", hour, minute) }
     var songName: String {
         (songFile as NSString).deletingPathExtension
