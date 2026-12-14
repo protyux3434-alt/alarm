@@ -170,10 +170,10 @@ final class AlarmStore {
     /// Prueba real de pantalla de bloqueo: alarma del sistema en 10 segundos,
     /// con Posponer de 1 minuto. Bloquea el iPhone y espera.
     func testIn10Seconds() async {
-        guard authorization == .authorized else {
+        if authorization != .authorized {
             await requestAuthorization()
-            guard authorization == .authorized else { return }
         }
+        guard authorization == .authorized else { return }
         var probe = alarms.first ?? AlarmItem(hour: 7, minute: 0, label: "Prueba")
         probe.label = "Prueba de Despierta"
         probe.snoozeMinutes = 1
