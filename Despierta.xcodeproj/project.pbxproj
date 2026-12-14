@@ -1,0 +1,314 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = { };
+	objectVersion = 56;
+	objects = {
+		000000000000000000000002 /* DespiertaApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000001 /* DespiertaApp.swift */; };
+		000000000000000000000004 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000003 /* ContentView.swift */; };
+		000000000000000000000006 /* AlarmEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000005 /* AlarmEditorView.swift */; };
+		000000000000000000000008 /* AlarmStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000007 /* AlarmStore.swift */; };
+		00000000000000000000000A /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000009 /* Models.swift */; };
+		00000000000000000000000C /* app_DespiertaMetadata.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000000B /* app_DespiertaMetadata.swift */; };
+		00000000000000000000000D /* wid_DespiertaMetadata.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000000B /* wid_DespiertaMetadata.swift */; };
+		00000000000000000000000F /* app_DespiertaIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000000E /* app_DespiertaIntents.swift */; };
+		000000000000000000000010 /* wid_DespiertaIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000000E /* wid_DespiertaIntents.swift */; };
+		000000000000000000000012 /* DespiertaWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000011 /* DespiertaWidget.swift */; };
+		000000000000000000000013 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000014 /* Assets.xcassets */; };
+		000000000000000000000015 /* DespiertaWidget.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = 000000000000000000000016 /* DespiertaWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		000000000000000000000001 /* DespiertaApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DespiertaApp.swift; sourceTree = "<group>"; };
+		000000000000000000000003 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		000000000000000000000005 /* AlarmEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlarmEditorView.swift; sourceTree = "<group>"; };
+		000000000000000000000007 /* AlarmStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlarmStore.swift; sourceTree = "<group>"; };
+		000000000000000000000009 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		00000000000000000000000B /* DespiertaMetadata.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DespiertaMetadata.swift; sourceTree = "<group>"; };
+		00000000000000000000000E /* DespiertaIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DespiertaIntents.swift; sourceTree = "<group>"; };
+		000000000000000000000011 /* DespiertaWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DespiertaWidget.swift; sourceTree = "<group>"; };
+		000000000000000000000014 /* assets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		000000000000000000000017 /* app_plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		000000000000000000000018 /* widget_plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		000000000000000000000019 /* Despierta.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Despierta.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		000000000000000000000016 /* DespiertaWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = DespiertaWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		00000000000000000000001A /* Despierta */ = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000000001,
+				000000000000000000000003,
+				000000000000000000000005,
+				000000000000000000000007,
+				000000000000000000000009,
+				000000000000000000000014,
+				000000000000000000000017,
+			);
+			path = Despierta;
+			sourceTree = "<group>";
+		};
+		00000000000000000000001B /* DespiertaWidget */ = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000000011,
+				000000000000000000000018,
+			);
+			path = DespiertaWidget;
+			sourceTree = "<group>";
+		};
+		00000000000000000000001C /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				00000000000000000000000B,
+				00000000000000000000000E,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		00000000000000000000001D /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000000019,
+				000000000000000000000016,
+			);
+			sourceTree = "<group>";
+		};
+		00000000000000000000001E /* root */ = {
+			isa = PBXGroup;
+			children = (
+				00000000000000000000001A,
+				00000000000000000000001B,
+				00000000000000000000001C,
+				00000000000000000000001D,
+			);
+			sourceTree = "<group>";
+		};
+		00000000000000000000001F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				000000000000000000000002,
+				000000000000000000000004,
+				000000000000000000000006,
+				000000000000000000000008,
+				00000000000000000000000A,
+				00000000000000000000000C,
+				00000000000000000000000F,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		000000000000000000000020 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				000000000000000000000012,
+				00000000000000000000000D,
+				000000000000000000000010,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		000000000000000000000021 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		000000000000000000000022 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				000000000000000000000013 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		000000000000000000000023 /* Embed App Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				000000000000000000000015 /* DespiertaWidget.appex in Embed App Extensions */,
+			);
+			name = "Embed App Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		000000000000000000000024 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 000000000000000000000028 /* DespiertaWidget */;
+		};
+		000000000000000000000026 /* Despierta */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 000000000000000000000027;
+			buildPhases = (
+				00000000000000000000001F,
+				000000000000000000000021,
+				000000000000000000000022,
+				000000000000000000000023,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				000000000000000000000024,
+			);
+			name = Despierta;
+			productName = Despierta;
+			productReference = 000000000000000000000019;
+			productType = "com.apple.product-type.application";
+		};
+		000000000000000000000028 /* DespiertaWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 000000000000000000000029;
+			buildPhases = (
+				000000000000000000000020,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = DespiertaWidget;
+			productName = DespiertaWidget;
+			productReference = 000000000000000000000016;
+			productType = "com.apple.product-type.app-extension";
+		};
+		00000000000000000000002A /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2600;
+				LastUpgradeCheck = 2600;
+				TargetAttributes = {
+					000000000000000000000026 = {
+						CreatedOnToolsVersion = 26.0;
+					};
+					000000000000000000000028 = {
+						CreatedOnToolsVersion = 26.0;
+					};
+				};
+			};
+			buildConfigurationList = 00000000000000000000002B;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = es;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				es,
+				Base,
+			);
+			mainGroup = 00000000000000000000001E;
+			productRefGroup = 00000000000000000000001D /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				000000000000000000000026 /* Despierta */,
+				000000000000000000000028 /* DespiertaWidget */,
+			);
+		};
+		00000000000000000000002C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGNING_REQUIRED = NO;
+				CODE_SIGN_STYLE = Manual;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+			};
+			name = Debug;
+		};
+		00000000000000000000002D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGNING_REQUIRED = NO;
+				CODE_SIGN_STYLE = Manual;
+			};
+			name = Release;
+		};
+		00000000000000000000002E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CURRENT_PROJECT_VERSION = 5;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Despierta/Info.plist;
+				MARKETING_VERSION = 1.3.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.arturo.despierta;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Debug;
+		};
+		00000000000000000000002F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CURRENT_PROJECT_VERSION = 5;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Despierta/Info.plist;
+				MARKETING_VERSION = 1.3.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.arturo.despierta;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Release;
+		};
+		000000000000000000000030 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CURRENT_PROJECT_VERSION = 5;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = DespiertaWidget/Info.plist;
+				MARKETING_VERSION = 1.3.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.arturo.despierta.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Debug;
+		};
+		000000000000000000000031 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CURRENT_PROJECT_VERSION = 5;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = DespiertaWidget/Info.plist;
+				MARKETING_VERSION = 1.3.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.arturo.despierta.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Release;
+		};
+		00000000000000000000002B /* Build configuration list */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				00000000000000000000002C,
+				00000000000000000000002D,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		000000000000000000000027 /* Build configuration list */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				00000000000000000000002E,
+				00000000000000000000002F,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		000000000000000000000029 /* Build configuration list */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				000000000000000000000030,
+				000000000000000000000031,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+	};
+	rootObject = 00000000000000000000002A /* Project object */;
+}
