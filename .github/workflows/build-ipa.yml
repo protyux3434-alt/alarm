@@ -1,0 +1,84 @@
+name: Compilar Despierta (AlarmKit)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    name: IPA sin firmar para Sideloadly
+    runs-on: macos-26
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      - name: Elegir el Xcode más nuevo (26+)
+        run: |
+          ls /Applications | grep -i xcode || true
+          XCODE=$(ls -d /Applications/Xcode*.app | sort -V | tail -1)
+          echo "Usando $XCODE"
+          sudo xcode-select -s "$XCODE/Contents/Developer"
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+
+      - name: Generar el icono si falta
+        run: |
+          python3 - <<'PY'
+          import os, struct, zlib
+          path = "Despierta/Assets.xcassets/AppIcon.appiconset/icon-1024.png"
+          if not os.path.exists(path):
+              w = h = 1024
+              rows = []
+              for y in range(h):
+                  row = bytearray([0])
+                  for x in range(w):
+                      dx, dy = x - 512, y - 512
+                      if dx*dx + dy*dy < 300*300:
+                          row += bytes([255, 214, 64])
+                      else:
+                          row += bytes([120 + x*80//w, 20, 40 + y*60//h])
+                  rows.append(bytes(row))
+              def chunk(kind, data):
+                  c = struct.pack(">I", len(data)) + kind + data
+                  return c + struct.pack(">I", zlib.crc32(kind + data) & 0xffffffff)
+              png = b"\x89PNG\r\n\x1a\n"
+              png += chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0))
+              png += chunk(b"IDAT", zlib.compress(b"".join(rows), 6))
+              png += chunk(b"IEND", b"")
+              open(path, "wb").write(png)
+              print("Icono generado")
+          PY
+
+      - name: Compilar (sin firmar; firma Sideloadly con tu Apple ID)
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project Despierta.xcodeproj \
+            -scheme Despierta \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            build
+
+      - name: Empaquetar la IPA
+        run: |
+          set -euo pipefail
+          APP=$(find build/DerivedData -path '*Release-iphoneos/Despierta.app' -type d | head -1)
+          echo "App: $APP"
+          test -n "$APP"
+          ls "$APP"
+          test -d "$APP/PlugIns/DespiertaWidget.appex"
+          mkdir -p build/Payload
+          cp -R "$APP" build/Payload/
+          (cd build && zip -qr Despierta-AlarmKit.ipa Payload)
+          ls -lh build/Despierta-AlarmKit.ipa
+
+      - name: Subir la IPA como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: Despierta-AlarmKit-IPA
+          path: build/Despierta-AlarmKit.ipa
+          retention-days: 30
