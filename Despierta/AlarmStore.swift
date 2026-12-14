@@ -63,7 +63,7 @@ final class AlarmStore {
         guard authorization == .authorized else { return }
         // Solo programar las que el sistema no tiene ya: reprogramar una
         // existente podría pisar una posposición en curso al abrir la app.
-        let existing = Set(AlarmManager.shared.alarms.map(\.id))
+        let existing = Set(((try? AlarmManager.shared.alarms) ?? []).map(\.id))
         for alarm in alarms where alarm.enabled && !existing.contains(alarm.uuid) {
             await schedule(alarm)
         }
