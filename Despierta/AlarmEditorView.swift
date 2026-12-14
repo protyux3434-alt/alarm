@@ -18,6 +18,16 @@ struct AlarmEditorView: View {
         var c = DateComponents()
         c.hour = alarm.hour; c.minute = alarm.minute
         _time = State(initialValue: Calendar.current.date(from: c) ?? Date())
+        // La canción guardada debe estar en el Picker aunque el archivo ya
+        // no esté en Songs, o la selección quedaría en blanco.
+        var list = Dirs.songFiles()
+        if !list.contains(alarm.songFile) { list.append(alarm.songFile) }
+        _songs = State(initialValue: list)
+    }
+
+    private func dayLetter(_ day: Int) -> String {
+        // 1=domingo … 7=sábado
+        ["D", "L", "M", "X", "J", "V", "S"][day - 1]
     }
 
     var body: some View {
@@ -30,9 +40,8 @@ struct AlarmEditorView: View {
                 }
                 Section("Se repite") {
                     HStack {
-                        ForEach([(2, "L"), (3, "M"), (4, "X"), (5, "J"), (6, "V"), (7, "S"), (1, "D")],
-                                id: \.0) { day, letter in
-                            Button(letter) {
+                        ForEach([2, 3, 4, 5, 6, 7, 1], id: \.self) { day in
+                            Button(dayLetter(day)) {
                                 alarm.repeatMask ^= (1 << day)
                             }
                             .buttonStyle(.borderedProminent)

@@ -1,5 +1,6 @@
 import AlarmKit
 import SwiftUI
+import UIKit
 
 struct ContentView: View {
     @Environment(AlarmStore.self) private var store
@@ -52,7 +53,10 @@ struct ContentView: View {
                         .onTapGesture { editing = alarm }
                     }
                     .onDelete { offsets in
-                        for i in offsets { store.delete(store.alarms[i]) }
+                        // Capturar antes de borrar: delete() muta el array y
+                        // los índices siguientes dejarían de ser válidos.
+                        let toDelete = offsets.map { store.alarms[$0] }
+                        for alarm in toDelete { store.delete(alarm) }
                     }
                 }
             }

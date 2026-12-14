@@ -1,3 +1,4 @@
+import ActivityKit
 import AlarmKit
 import AVFoundation
 import Foundation
@@ -60,7 +61,10 @@ final class AlarmStore {
     // MARK: Programación AlarmKit
     func rescheduleAll() async {
         guard authorization == .authorized else { return }
-        for alarm in alarms where alarm.enabled {
+        // Solo programar las que el sistema no tiene ya: reprogramar una
+        // existente podría pisar una posposición en curso al abrir la app.
+        let existing = Set(AlarmManager.shared.alarms.map(\.id))
+        for alarm in alarms where alarm.enabled && !existing.contains(alarm.uuid) {
             await schedule(alarm)
         }
     }
@@ -101,8 +105,9 @@ final class AlarmStore {
             title: title,
             stopButton: AlarmButton(text: "Apagar", textColor: .white,
                                     systemImageName: "alarm.waves.left.and.right.fill"),
-            secondaryButton: AlarmButton(text: "Posponer \(alarm.snoozeMinutes) min",
-                                         textColor: .white, systemImageName: "zzz"),
+            secondaryButton: AlarmButton(
+                text: LocalizedStringResource(stringLiteral: "Posponer \(alarm.snoozeMinutes) min"),
+                textColor: .white, systemImageName: "zzz"),
             secondaryButtonBehavior: .countdown)
         let countdown = AlarmPresentation.Countdown(
             title: title,
@@ -132,7 +137,7 @@ final class AlarmStore {
         if alarm.weekdays.isEmpty {
             schedule = .relative(.init(time: time, repeats: .never))
         } else {
-            let days: [Locale.Weekday] = alarm.weekdays.compactMap { d in
+            let days: [Locale.Weekday] = alarm.weekdays.compactMap { d -> Locale.Weekday? in
                 switch d {
                 case 1: return .sunday
                 case 2: return .monday
@@ -146,14 +151,14 @@ final class AlarmStore {
             }
             schedule = .relative(.init(time: time, repeats: .weekly(days)))
         }
-        let configuration = AlarmManager.AlarmConfiguration(
+        let configuration = AlarmManager.AlarmConfiguration<DespiertaMetadata>(
             countdownDuration: Alarm.CountdownDuration(
                 preAlert: nil, postAlert: TimeInterval(alarm.snoozeMinutes * 60)),
             schedule: schedule,
             attributes: attributes,
             stopIntent: StopDespiertaIntent(alarmID: alarm.uuid),
             secondaryIntent: nil,
-            sound: soundName.map { AlertConfiguration.AlertSound.named($0) } ?? .default)
+            sound: soundName.map { .named($0) } ?? .default)
         do {
             _ = try await AlarmManager.shared.schedule(id: alarm.uuid, configuration: configuration)
             statusMessage = "Alarma de las \(alarm.timeText) programada en el sistema ✓"
@@ -172,21 +177,25 @@ final class AlarmStore {
         var probe = alarms.first ?? AlarmItem(hour: 7, minute: 0, label: "Prueba")
         probe.label = "Prueba de Despierta"
         probe.snoozeMinutes = 1
+        // Un único id para la alarma de prueba: el mismo en el schedule, en
+        // los metadatos (botones de la Live Activity) y en el intent Apagar.
+        // Antes cada uno llevaba un id distinto y Apagar/Pausar no la encontraban.
+        let testID = UUID()
         let soundName = await exportClip(for: probe)
         let attributes = AlarmAttributes<DespiertaMetadata>(
             presentation: presentation(for: probe),
-            metadata: DespiertaMetadata(alarmID: "test", label: "Prueba de Despierta",
+            metadata: DespiertaMetadata(alarmID: testID.uuidString, label: "Prueba de Despierta",
                                         songName: probe.songName),
             tintColor: .red)
-        let configuration = AlarmManager.AlarmConfiguration(
+        let configuration = AlarmManager.AlarmConfiguration<DespiertaMetadata>(
             countdownDuration: Alarm.CountdownDuration(preAlert: 10, postAlert: 60),
             schedule: nil,
             attributes: attributes,
-            stopIntent: StopDespiertaIntent(alarmID: probe.uuid),
+            stopIntent: StopDespiertaIntent(alarmID: testID),
             secondaryIntent: nil,
-            sound: soundName.map { AlertConfiguration.AlertSound.named($0) } ?? .default)
+            sound: soundName.map { .named($0) } ?? .default)
         do {
-            _ = try await AlarmManager.shared.schedule(id: UUID(), configuration: configuration)
+            _ = try await AlarmManager.shared.schedule(id: testID, configuration: configuration)
             statusMessage = "Prueba en 10 s: bloquea el iPhone ahora."
         } catch {
             statusMessage = "No se pudo programar la prueba: \(error.localizedDescription)"
@@ -195,11 +204,22 @@ final class AlarmStore {
 
     // MARK: Sonido (recorte de 29 s en Library/Sounds, en bucle por el sistema)
     func exportClip(for alarm: AlarmItem) async -> String? {
-        let name = "\(alarm.id)_\(Int(alarm.startOffset)).m4a"
-        let out = Dirs.sounds.appendingPathComponent(name)
-        if FileManager.default.fileExists(atPath: out.path) { return name }
         let src = Dirs.songs.appendingPathComponent(alarm.songFile)
         guard FileManager.default.fileExists(atPath: src.path) else { return nil }
+        // El nombre incluye canción (hash estable) y tamaño: si cambias la
+        // canción de la alarma, no se reutiliza el recorte de la anterior.
+        var size = 0
+        if let attrs = try? FileManager.default.attributesOfItem(atPath: src.path),
+           let number = attrs[.size] as? NSNumber {
+            size = number.intValue
+        }
+        var hash: UInt64 = 1469598103934665603
+        for byte in alarm.songFile.utf8 {
+            hash = (hash ^ UInt64(byte)) &* 1099511628211
+        }
+        let name = "\(alarm.id)_\(Int(alarm.startOffset))_\(String(hash, radix: 16))_\(size).m4a"
+        let out = Dirs.sounds.appendingPathComponent(name)
+        if FileManager.default.fileExists(atPath: out.path) { return name }
         let asset = AVURLAsset(url: src)
         guard let export = AVAssetExportSession(asset: asset,
                                                 presetName: AVAssetExportPresetAppleM4A) else { return nil }
@@ -208,14 +228,29 @@ final class AlarmStore {
         var start = alarm.startOffset
         if start < 0 || start > duration - 1 { start = 0 }
         let len = min(29.0, duration - start)
-        export.outputURL = out
+        // Exportar a un temporal y mover al final: un recorte a medias nunca
+        // queda cacheado como si estuviera completo.
+        let tmp = Dirs.sounds.appendingPathComponent(name + ".tmp.m4a")
+        try? FileManager.default.removeItem(at: tmp)
+        export.outputURL = tmp
         export.outputFileType = .m4a
         export.timeRange = CMTimeRange(start: CMTime(seconds: start, preferredTimescale: 600),
                                        duration: CMTime(seconds: len, preferredTimescale: 600))
         await withCheckedContinuation { (cont: CheckedContinuation<Void, Never>) in
             export.exportAsynchronously { cont.resume() }
         }
-        return export.status == .completed ? name : nil
+        guard export.status == .completed else {
+            try? FileManager.default.removeItem(at: tmp)
+            return nil
+        }
+        try? FileManager.default.removeItem(at: out)
+        do {
+            try FileManager.default.moveItem(at: tmp, to: out)
+            return name
+        } catch {
+            try? FileManager.default.removeItem(at: tmp)
+            return nil
+        }
     }
 
     private func ensureBuiltinTone() {
