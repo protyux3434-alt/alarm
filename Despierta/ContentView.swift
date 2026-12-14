@@ -67,10 +67,10 @@ struct ContentView: View {
                 } label: { Image(systemName: "plus") }
             }
             .sheet(isPresented: $creating) {
-                AlarmEditorView(alarm: newAlarm()) { Task { await store.upsert($0) } }
+                AlarmEditorView(alarm: newAlarm()) { saved in Task { await store.upsert(saved) } }
             }
             .sheet(item: $editing) { alarm in
-                AlarmEditorView(alarm: alarm) { Task { await store.upsert($0) } }
+                AlarmEditorView(alarm: alarm) { saved in Task { await store.upsert(saved) } }
             }
         }
     }
