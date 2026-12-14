@@ -50,18 +50,35 @@ jobs:
               print("Icono generado")
           PY
 
+      - name: Diagnóstico del proyecto y destinos
+        run: |
+          xcodebuild -list -project Despierta.xcodeproj 2>&1 | tee build.log || true
+          xcodebuild -showdestinations -project Despierta.xcodeproj -scheme Despierta 2>&1 | tee -a build.log || true
+          xcodebuild -showBuildSettings -project Despierta.xcodeproj -scheme Despierta -configuration Release 2>&1 | grep -E 'SDKROOT|SUPPORTED_PLATFORMS|IPHONEOS_DEPLOYMENT_TARGET|PRODUCT_BUNDLE_IDENTIFIER|INFOPLIST_FILE' | tee -a build.log || true
+
       - name: Compilar (sin firmar; firma Sideloadly con tu Apple ID)
         run: |
-          set -euo pipefail
+          set -o pipefail
           xcodebuild \
             -project Despierta.xcodeproj \
             -scheme Despierta \
             -configuration Release \
+            -sdk iphoneos \
             -destination 'generic/platform=iOS' \
             -derivedDataPath build/DerivedData \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
-            build
+            ARCHS=arm64 \
+            ONLY_ACTIVE_ARCH=NO \
+            build 2>&1 | tee -a build.log
+
+      - name: Subir el log de compilación (siempre)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Despierta-build-log
+          path: build.log
+          retention-days: 30
 
       - name: Empaquetar la IPA
         run: |
